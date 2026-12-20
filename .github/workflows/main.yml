@@ -25,3 +25,19 @@ jobs:
         env:
           MLFLOW_TRACKING_URI: ${{ vars.MLFLOW_URI }}
         run: python regresion.py
+  build-and-push:
+    name: Push to DockerHub
+    runs-on: ubuntu-latest
+    needs: test
+
+    steps:
+      - name: Login to DockerHub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          push: true
+          tags: ${{ vars.DOCKERHUB_USERNAME }}/as-mlops:latest
